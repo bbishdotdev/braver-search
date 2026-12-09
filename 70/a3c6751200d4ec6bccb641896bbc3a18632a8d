@@ -1,0 +1,24 @@
+"Braver Search/Shared (App)/Assets.xcassets/AppIcon.appiconset/Contents.json"
+  s_d62ba143ca4eaa::t_a7f8628b887add 5-7,10-18
+  s_d62ba143ca4eaa::t_b92eee59b0afe5 4
+generate_icons.sh
+  s_d62ba143ca4eaa::t_2b26f07ea91c75 5-6,10,17-29,33,39,56,71,88
+README.md
+  s_d62ba143ca4eaa::t_2b26f07ea91c75 400-418
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "70a3c6751200d4ec6bccb641896bbc3a18632a8d",
+  "prompts": {},
+  "sessions": {
+    "s_d62ba143ca4eaa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25abc-a473-7d83-84f5-aa02883a31d7",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Brenden Bishop <btbishop93@gmail.com>"
+    }
+  }
+}
