@@ -2,26 +2,41 @@
 
 set -euo pipefail
 
-SOURCE_ICON="/Users/brenden/Developer/hobby/braver-search/assets/braver-search.png"
+# Run relative to this checkout, even when invoked from another directory.
+cd "$(dirname "$0")"
 ASSET_PATH="Braver Search/Shared (App)/Assets.xcassets/AppIcon.appiconset"
 HOST_ICON_PATH="Braver Search/Shared (App)/Resources/Icon.png"
 EXTENSION_ICON_PATH="Braver Search/Shared (Extension)/Resources/images"
+SOURCE_ICON="${SOURCE_ICON:-$ASSET_PATH/icon-1024.png}"
 
 if [ ! -f "$SOURCE_ICON" ]; then
   echo "Missing source icon: $SOURCE_ICON" >&2
   exit 1
 fi
 
+if ! command -v magick >/dev/null 2>&1; then
+  echo "ImageMagick (magick) is required to generate icons." >&2
+  exit 1
+fi
+
+# Snapshot the master before regenerating it in place. The dark appearance is
+# separately authored and must never be deleted or overwritten by this script.
+SOURCE_DESCRIPTION="$SOURCE_ICON"
+SOURCE_COPY="$(mktemp "${TMPDIR:-/tmp}/braver-search-icon.XXXXXX")"
+trap 'rm -f "$SOURCE_COPY"' EXIT
+cp "$SOURCE_ICON" "$SOURCE_COPY"
+SOURCE_ICON="$SOURCE_COPY"
+
 generate_icon() {
   local size="$1"
   local output="$2"
-  sips -s format png -z "$size" "$size" "$SOURCE_ICON" --out "$ASSET_PATH/$output" >/dev/null
+  generate_png "$size" "$ASSET_PATH/$output"
 }
 
 generate_png() {
   local size="$1"
   local output="$2"
-  sips -s format png -z "$size" "$size" "$SOURCE_ICON" --out "$output" >/dev/null
+  magick "$SOURCE_ICON" -resize "${size}x${size}!" -alpha off "PNG24:$output"
 }
 
 generate_rounded_png() {
@@ -38,30 +53,7 @@ generate_rounded_png() {
     "$output"
 }
 
-find "$ASSET_PATH" -maxdepth 1 -type f -name "*.png" -delete
-
-# iPhone
-generate_icon 40 "icon-20@2x.png"
-generate_icon 60 "icon-20@3x.png"
-generate_icon 58 "icon-29@2x.png"
-generate_icon 87 "icon-29@3x.png"
-generate_icon 80 "icon-40@2x.png"
-generate_icon 120 "icon-40@3x.png"
-generate_icon 120 "icon-60@2x.png"
-generate_icon 180 "icon-60@3x.png"
-
-# iPad
-generate_icon 20 "icon-20.png"
-generate_icon 40 "icon-20@2x.png"
-generate_icon 29 "icon-29.png"
-generate_icon 58 "icon-29@2x.png"
-generate_icon 40 "icon-40.png"
-generate_icon 80 "icon-40@2x.png"
-generate_icon 76 "icon-76.png"
-generate_icon 152 "icon-76@2x.png"
-generate_icon 167 "icon-83.5@2x.png"
-
-# App Store
+# iOS and App Store: Xcode generates all sizes from the universal master.
 generate_icon 1024 "icon-1024.png"
 
 # macOS
@@ -76,7 +68,7 @@ generate_icon 512 "mac-256@2x.png"
 generate_icon 512 "mac-512.png"
 generate_icon 1024 "mac-512@2x.png"
 
-echo "Generated app icons from $SOURCE_ICON"
+echo "Generated app icons from $SOURCE_DESCRIPTION (dark appearance preserved)"
 
 # Host app HTML icon
 generate_png 384 "$HOST_ICON_PATH"
@@ -93,4 +85,4 @@ for size in 16 32 48 64 96 128 256 512 1024 2048; do
   generate_extension_icon "$size" "icon-${size}.png"
 done
 
-echo "Generated host and extension icons from $SOURCE_ICON"
+echo "Generated host and extension icons from $SOURCE_DESCRIPTION"

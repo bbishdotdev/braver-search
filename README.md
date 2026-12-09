@@ -397,10 +397,25 @@ App Store upgrade check with the host app closed.
    - Configure proper deployment targets
 
 ### App Icon Requirements
-- Provide all required sizes for iOS and macOS
-- Ensure icons have no alpha channel or transparency
-- Use solid background color or gradient
-- Let the system handle icon corner radius
+- Build with Xcode 16 or later for dark icon appearance support.
+- iOS uses the 1024×1024 `icon-1024.png` (default) and `icon-dark-1024.png`
+  (dark) in `Shared (App)/Assets.xcassets/AppIcon.appiconset`. Xcode generates
+  the smaller sizes; macOS retains its explicit size variants.
+- The dark icon follows the Home Screen icon appearance on iOS/iPadOS 18 or
+  later, including Automatic when the system is in Dark Mode. Older systems
+  use the default icon. No in-app icon switch is needed.
+- Keep the default/App Store icon opaque and let the system apply rounded corners.
+- `bash generate_icons.sh` regenerates the default, macOS, host, and extension
+  icons from the checked-in default master using ImageMagick. To use a different
+  master, set `SOURCE_ICON` to its absolute path. The separately authored dark
+  icon is preserved.
+
+Before release, install on an iPhone or iPad running iOS/iPadOS 18 or later and
+check the Home Screen's Light, Dark, and Automatic icon appearances. For
+Automatic, switch the system between Light and Dark Mode. Confirm the mascot
+remains legible at both small and large icon sizes, and verify the default icon
+on an older supported OS. See Apple's
+[asset catalog icon configuration](https://developer.apple.com/documentation/xcode/configuring-your-app-icon).
 
 ### GitHub Actions Workflow
 The repository includes a GitHub Actions workflow for automated deployment:
